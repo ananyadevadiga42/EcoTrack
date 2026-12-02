@@ -65,6 +65,7 @@ def init_db():
     connection.close()
 
 
+    
 # DASHBOARD PAGE
 @app.route("/")
 def dashboard():
@@ -300,6 +301,7 @@ def dashboard_overview():
         "created_at": record["created_at"]
     })
 
+
 # =====================================
 # CARBON FOOTPRINT PREDICTION API
 # =====================================
@@ -329,7 +331,6 @@ def dashboard_forecast():
     daily_emissions = {}
 
     for record in records:
-
         try:
             record_date = datetime.strptime(
                 record["created_at"],
@@ -344,7 +345,8 @@ def dashboard_forecast():
                 daily_emissions.get(date_key, 0) + emission
             )
 
-        except (ValueError, TypeError):
+        except (ValueError, TypeError) as error:
+            print("DATE PARSING ERROR:", repr(record["created_at"]), error)
             continue
 
     # Sort dates
@@ -354,28 +356,43 @@ def dashboard_forecast():
         return jsonify({
             "success": False,
             "forecast": [],
-            "message": "Could not read the saved calculation dates."
+            "message": "Could not read saved calculation dates."
         })
 
-    # Convert dates into sequential day numbers
-    first_date = datetime.strptime(
-        sorted_days[0], "%Y-%m-%d"
-    ).date()
+    # Get daily emission values
+    y_values = [
+        daily_emissions[day]
+        for day in sorted_days
+    ]
 
-    x_values = []
-    y_values = []
+    # Calculate average daily emissions
+    average_emissions = sum(y_values) / len(y_values)
 
-    for day in sorted_days:
+    # Choose forecasting method
+    if len(y_values) < 7:
 
-        current_date = datetime.strptime(
-            day, "%Y-%m-%d"
+        # Use average baseline when historical data is limited
+        method = "Average baseline based on daily records"
+
+        predicted_values = [average_emissions] * 7
+
+    else:
+
+        # Calculate linear trend
+        first_date = datetime.strptime(
+            sorted_days[0], "%Y-%m-%d"
         ).date()
 
-        x_values.append((current_date - first_date).days)
-        y_values.append(daily_emissions[day])
+        x_values = []
 
-    # Calculate linear trend
-    if len(x_values) >= 2:
+        for day in sorted_days:
+            current_date = datetime.strptime(
+                day, "%Y-%m-%d"
+            ).date()
+
+            x_values.append(
+                (current_date - first_date).days
+            )
 
         x_mean = sum(x_values) / len(x_values)
         y_mean = sum(y_values) / len(y_values)
@@ -394,16 +411,36 @@ def dashboard_forecast():
 
         intercept = y_mean - slope * x_mean
 
-        method = "Linear trend based on daily records"
+        last_date_for_calculation = datetime.strptime(
+            sorted_days[-1], "%Y-%m-%d"
+        ).date()
 
-    else:
+        predicted_values = []
 
-        # With only one recorded day, use that day's value
-        slope = 0
-        intercept = y_values[0]
-        method = "Average baseline; more daily records are needed for a trend"
+        for day_number in range(1, 8):
 
-    # Predict the next 7 days
+            future_date = last_date_for_calculation.fromordinal(
+                last_date_for_calculation.toordinal() + day_number
+            )
+
+            x = (future_date - first_date).days
+
+            prediction = intercept + slope * x
+
+            predicted_values.append(prediction)
+
+        # If the trend produces zero or negative values,
+        # use the average baseline instead
+        if any(value <= 0 for value in predicted_values):
+
+            predicted_values = [average_emissions] * 7
+
+            method = "Average baseline due to declining trend"
+
+        else:
+            method = "Linear trend based on daily records"
+
+    # Generate next 7 days
     last_date = datetime.strptime(
         sorted_days[-1], "%Y-%m-%d"
     ).date()
@@ -416,26 +453,22 @@ def dashboard_forecast():
             last_date.toordinal() + day_number
         )
 
-        x = (future_date - first_date).days
-
-        predicted_emissions = max(
-            0,
-            intercept + slope * x
-        )
-
         forecast.append({
             "date": future_date.strftime("%d %b"),
-            "emissions": round(predicted_emissions, 2)
+            "emissions": round(
+                max(0, predicted_values[day_number - 1]), 2
+            )
         })
 
     return jsonify({
         "success": True,
         "forecast": forecast,
         "historical_days": len(sorted_days),
+        "average_daily_emissions": round(average_emissions, 2),
         "method": method,
         "message": (
             "Predictions are estimates based on saved daily emissions. "
-            "More historical data can improve the trend."
+            "More historical data can improve forecasting."
         )
     })
 
