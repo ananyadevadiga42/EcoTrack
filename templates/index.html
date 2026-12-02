@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EcoTrack - AI Carbon Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🌿</div>
+            <h2>EcoTrack</h2>
+            <p>Live Green, Live Better</p>
+        </div>
+
+        <nav>
+            <a class="active" href="/">⌂ Dashboard</a>
+            <a href="#overview">♧ Emissions</a>
+            <a href="#sources">◉ Sources</a>
+            <a href="#analytics">▥ Analytics</a>
+            <a href="#insights">✧ AI Insights</a>
+            <a href="#targets">◎ Targets</a>
+            <a href="#reports">▤ Reports</a>
+            <a href="/history">📋 History</a>
+            <a href="#alerts">♧ Alerts</a>
+            <a href="#settings">⚙ Settings</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            🌍
+            <h3>Together for a Greener Planet</h3>
+            <p>Small actions. Big impact.</p>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN DASHBOARD -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>🌱 AI Carbon Footprint Tracker</h1>
+                <p>Track. Analyze. Reduce.</p>
+            </div>
+
+            <div class="top-actions">
+                <span>📅 May 12 – Jun 12</span>
+                <button id="downloadReport">⬇ Download Report</button>
+                <span class="avatar">U</span>
+            </div>
+
+        </header>
+
+
+        <!-- CARBON FOOTPRINT CALCULATOR -->
+
+        <section class="card calculator-section" id="calculator">
+
+            <h3>🌍 Personal Carbon Footprint Calculator</h3>
+
+            <p>
+                Enter your daily and monthly activities
+                to calculate your environmental impact.
+            </p>
+
+            <form id="carbonForm">
+
+                <div class="calculator-grid">
+
+                    <div class="form-group">
+                        <label for="vehicle">Transportation Type</label>
+
+                        <select id="vehicle" required>
+                            <option value="car">Car</option>
+                            <option value="motorcycle">Motorcycle / Scooter</option>
+                            <option value="bus">Public Bus</option>
+                            <option value="train">Train / Metro</option>
+                            <option value="bicycle">Bicycle</option>
+                            <option value="walking">Walking</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="distance">
+                            Daily Travel Distance (km)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="distance"
+                            min="0"
+                            max="999999"
+                            step="0.1"
+                            value="10"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="electricity">
+                            Monthly Electricity (kWh)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="electricity"
+                            min="0"
+                            max="999999"
+                            step="0.1"
+                            value="100"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="lpg">Monthly LPG Usage (kg)</label>
+
+                        <input
+                            type="number"
+                            id="lpg"
+                            min="0"
+                            max="999999"
+                            step="0.1"
+                            value="5"
+                            required
+                        >
+                    </div>
+
+                </div>
+
+                <button type="submit" class="calculate-button">
+                    Calculate My Carbon Footprint
+                </button>
+
+            </form>
+
+
+            <!-- CALCULATION RESULTS -->
+
+            <div id="calculationResult" class="result-box" hidden>
+
+                <h3>🌱 Your Monthly Carbon Footprint</h3>
+
+                <h2 id="totalResult">0 kg CO₂e</h2>
+
+                <div class="result-grid">
+
+                    <div class="result-item">
+                        <p>Transportation</p>
+                        <strong id="travelResult">0 kg</strong>
+                    </div>
+
+                    <div class="result-item">
+                        <p>Electricity</p>
+                        <strong id="electricityResult">0 kg</strong>
+                    </div>
+
+                    <div class="result-item">
+                        <p>LPG</p>
+                        <strong id="lpgResult">0 kg</strong>
+                    </div>
+
+                </div>
+
+                <p class="highest-source">
+                    Highest emission source:
+                    <strong id="highestSource">-</strong>
+                </p>
+
+                <p class="result-note">
+                    Estimates are based on the prototype emission factors.
+                </p>
+
+            </div>
+
+            <p id="errorMessage" class="error-message" role="alert"></p>
+
+        </section>
+
+
+        <!-- OVERVIEW -->
+
+        <section class="overview-grid" id="overview">
+
+            
+<div class="card overview-card">
+
+    <h3>📊 Personal Overview</h3>
+
+    <p>Latest Monthly Emissions</p>
+
+    <h2>
+        <span id="overviewTotal">0.00</span>
+        <small>kg CO₂e</small>
+    </h2>
+
+    <hr>
+
+    <div class="scope">
+        <span>🚗 Transportation</span>
+        <strong id="overviewTransport">0.00 kg</strong>
+    </div>
+
+    <div class="scope">
+        <span>⚡ Electricity</span>
+        <strong id="overviewElectricity">0.00 kg</strong>
+    </div>
+
+    <div class="scope">
+        <span>🔥 LPG</span>
+        <strong id="overviewLPG">0.00 kg</strong>
+    </div>
+
+    <p id="overviewDate" class="positive">
+        No calculation available yet.
+    </p>
+
+</div>
+
+
+            <!-- REGIONAL EMISSIONS -->
+
+            <div class="card region-card">
+
+                <h3>📍 Emissions by Region</h3>
+
+                <div class="map-area">
+
+                    <div class="map-emoji">🌎</div>
+
+                    <span class="map-dot dot1"></span>
+                    <span class="map-dot dot2"></span>
+                    <span class="map-dot dot3"></span>
+                    <span class="map-dot dot4"></span>
+                    <span class="map-dot dot5"></span>
+
+                </div>
+
+                <div class="map-legend">
+                    <span>Low</span>
+                    <div class="gradient"></div>
+                    <span>High</span>
+                </div>
+
+            </div>
+
+
+            <!-- AI INSIGHTS -->
+
+            
+<div class="card ai-card" id="insights">
+
+    <h3>✨ AI Insights</h3>
+
+    <div class="ai-message">
+
+        <span class="ai-icon">🌿</span>
+
+        <div>
+            <strong>Personal Emission Analysis</strong>
+
+            <p id="aiAnalysis">
+                Calculate your carbon footprint to receive personalised insights.
+            </p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <strong>💡 Recommendation</strong>
+
+    <p id="aiRecommendation">
+        Your recommendations will appear here after calculation.
+    </p>
+
+    <button class="green-button" id="tipsButton">
+        View Recommendations
+    </button>
+
+</div>
+
+
+        </section>
+
+
+        <!-- ANALYTICS AND FORECAST -->
+
+        <section class="middle-grid">
+
+            <div class="card" id="analytics">
+
+                <div class="card-heading">
+                    <h3>📈 Emissions Over Time</h3>
+                    <span>Monthly</span>
+                </div>
+
+                <canvas id="emissionsChart"></canvas>
+
+            </div>
+
+<div class="card">
+
+    <h3>🔮 Emissions Forecast</h3>
+
+    <h2 class="green-text">
+        <span id="forecastAverage">--</span>
+        <small>kg CO₂e</small>
+    </h2>
+
+    <p>Average predicted footprint estimate</p>
+
+    <p id="forecastMessage" class="positive">
+        Loading forecast data...
+    </p>
+
+    <canvas id="forecastChart"></canvas>
+
+</div>
+            
+
+                
+
+        </section>
+
+
+        <!-- BOTTOM ANALYTICS -->
+
+        <section class="bottom-grid">
+
+            <div class="card" id="sources">
+
+                <h3>🌱 Top Emission Sources</h3>
+
+                <div class="donut-container">
+
+                    <canvas id="sourceChart"></canvas>
+
+                    
+<div class="source-list" id="sourceList">
+    <p>Loading emission sources...</p>
+</div>
+
+
+                </div>
+
+            </div>
+
+
+            <div class="card" id="targets">
+
+                <h3>🎯 Progress to Target</h3>
+
+                <p>Net Zero Target: 2040</p>
+
+                <div class="progress-circle">
+                    <div>
+                        <strong>42%</strong>
+                        <p>Progress</p>
+                    </div>
+                </div>
+
+                <p class="green-text">
+                    Keep working towards a greener future!
+                </p>
+
+            </div>
+
+
+            <div class="card" id="alerts">
+
+                <h3>🔔 Recent Alerts</h3>
+
+                <div class="alert">
+                    <span>⚠️</span>
+
+                    <div>
+                        <strong>High emissions detected</strong>
+                        <p>Transportation emissions need attention.</p>
+                    </div>
+                </div>
+
+                <div class="alert">
+                    <span>⚡</span>
+
+                    <div>
+                        <strong>Energy consumption above average</strong>
+                        <p>Review electricity usage.</p>
+                    </div>
+                </div>
+
+                <div class="alert">
+                    <span>✅</span>
+
+                    <div>
+                        <strong>Reduction milestone achieved!</strong>
+                        <p>Good progress towards your goal.</p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <footer id="reports">
+            <p>
+                🌿 EcoTrack | AI-Based Personal Carbon Footprint Tracking System
+            </p>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

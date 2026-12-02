@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>EcoTrack - Carbon Footprint History</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-icon">🌿</div>
+
+            <h2>EcoTrack</h2>
+
+            <p>Live Green, Live Better</p>
+
+        </div>
+
+
+        <nav>
+
+            <a href="/">⌂ Dashboard</a>
+
+            <a href="/#overview">♧ Emissions</a>
+
+            <a href="/#sources">◉ Sources</a>
+
+            <a href="/#analytics">▥ Analytics</a>
+
+            <a href="/#insights">✧ AI Insights</a>
+
+            <a href="/#targets">◎ Targets</a>
+
+            <a href="/#reports">▤ Reports</a>
+
+            <a class="active" href="/history">📋 History</a>
+
+            <a href="/#alerts">♧ Alerts</a>
+
+        </nav>
+
+
+        <div class="sidebar-footer">
+
+            🌍
+
+            <h3>Together for a Greener Planet</h3>
+
+            <p>Small actions. Big impact.</p>
+
+        </div>
+
+    </aside>
+
+
+    <!-- HISTORY MAIN CONTENT -->
+
+    <main class="main-content">
+
+
+        <!-- HEADER -->
+
+        <header class="topbar">
+
+            <div>
+
+                <h1>📋 Carbon Footprint History</h1>
+
+                <p>
+                    View all your previously saved
+                    carbon footprint calculations.
+                </p>
+
+            </div>
+
+
+            <div class="top-actions">
+
+                <a href="/" class="back-dashboard">
+                    ← Dashboard
+                </a>
+
+            </div>
+
+        </header>
+
+
+        <!-- SUMMARY CARDS -->
+
+        <section class="history-summary-grid">
+
+
+            <div class="card">
+
+                <h3>Total Records</h3>
+
+                <h2 id="recordCount">0</h2>
+
+                <p>Saved calculations</p>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>Average Emissions</h3>
+
+                <h2 id="averageEmission">0 kg</h2>
+
+                <p>Average per calculation</p>
+
+            </div>
+
+
+            <div class="card">
+
+                <h3>Latest Emissions</h3>
+
+                <h2 id="latestEmission">0 kg</h2>
+
+                <p>Most recent calculation</p>
+
+            </div>
+
+
+        </section>
+
+
+        <!-- HISTORY TABLE -->
+
+        <section class="card history-section">
+
+
+            <div class="history-heading">
+
+                <div>
+
+                    <h3>🌱 Saved Carbon Footprint Records</h3>
+
+                    <p>
+                        Your previous calculations
+                        are stored securely in your database.
+                    </p>
+
+                </div>
+
+
+                <button
+                    id="refreshHistory"
+                    class="green-button">
+
+                    ↻ Refresh History
+
+                </button>
+
+            </div>
+
+
+            <div class="history-table-wrapper">
+
+
+                <table class="history-table">
+
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Date</th>
+
+                            <th>Vehicle</th>
+
+                            <th>Distance</th>
+
+                            <th>Electricity</th>
+
+                            <th>LPG</th>
+
+                            <th>Travel CO₂e</th>
+
+                            <th>Electricity CO₂e</th>
+
+                            <th>LPG CO₂e</th>
+
+                            <th>Total CO₂e</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="historyTableBody">
+
+                        <tr>
+
+                            <td colspan="10">
+                                Loading history...
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+
+                </table>
+
+
+            </div>
+
+
+            <p
+                id="historyMessage"
+                class="history-message">
+
+            </p>
+
+
+        </section>
+
+
+        <footer>
+
+            <p>
+                🌿 EcoTrack |
+                AI-Based Personal Carbon Footprint Tracking System
+            </p>
+
+        </footer>
+
+
+    </main>
+
+</div>
+
+
+<script src="{{ url_for('static', filename='history.js') }}"></script>
+
+</body>
+
+</html>
